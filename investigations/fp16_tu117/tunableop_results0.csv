@@ -1,0 +1,5 @@
+Validator,PT_VERSION,2.15.0
+Validator,CUBLASLT_VERSION,130401
+Validator,CUDA_DEVICE,7.5:Quadro T2000
+GemmTunableOp_float_NN,nn_4096_4096_4096_ld_4096_4096_4096,Default,81.367
+GemmTunableOp_Half_NN,nn_4096_4096_4096_ld_4096_4096_4096,Gemm_Cublaslt_id_0_tile_14_stages_0_splitk_1_red_0_swizzle_0_custom_0_inner_0_cluster_0,91.3552
