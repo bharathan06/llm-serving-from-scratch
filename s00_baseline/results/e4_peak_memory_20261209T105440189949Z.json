@@ -1,0 +1,41 @@
+{
+  "env": {
+    "gpu_name": "Quadro T2000",
+    "compute_capability": "7.5",
+    "driver_version": "580.92",
+    "torch_cuda_version": "13.2",
+    "torch_version": "2.15.0+cu132",
+    "transformers_version": "5.26.0",
+    "python_version": "3.14.4",
+    "cpu_threads": 6,
+    "dtype": "torch.float32",
+    "git_commit": "f5a371b2dde4bb0f41243e2cfdbfaceab23f55d1",
+    "git_dirty": true,
+    "utc_time": "2026-12-09T10:54:40.237271+00:00"
+  },
+  "data": {
+    "experiment": "E4 peak GPU memory vs sequence length",
+    "sequence_lengths": [
+      10,
+      128
+    ],
+    "peak_memory_mib": [
+      1894.09765625,
+      1902.33740234375
+    ],
+    "resident_memory_mib": [
+      1885.27392578125,
+      1885.27392578125
+    ],
+    "gpu_samples": [
+      {
+        "elapsed_s": 0.06444511099834926,
+        "pstate": "P0",
+        "sm_clock_mhz": 1860.0,
+        "memory_clock_mhz": 4001.0,
+        "temperature_c": 67.0,
+        "power_w": 24.83
+      }
+    ]
+  }
+}

@@ -224,7 +224,7 @@ def main() -> None:
     settings = QUICK_SETTINGS if args.quick else FULL_SETTINGS
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    hf_model, weights, tokenizer, config = load(device=device)
+    hf_model, weights, tokenizer, config = load(device=device)      #loads model weights onto gpu memory (1.9GB for FP32)
     engine = Step00Engine(weights, config)
     hf_engine = HfNoCacheEngine(hf_model)
 
@@ -245,6 +245,6 @@ def main() -> None:
 
     print_summary(e1_path, e2_path, e3_path, e4_path)
 
-
+#start here : 
 if __name__ == "__main__":
     main()

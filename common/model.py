@@ -73,6 +73,7 @@ def print_weights(weights: dict[str, torch.Tensor]) -> None:
         print(f"{name:60s} {shape}")
 
 
+#Takes number of tokens and cuts off the prompt to be used by each run. Returns the token IDs (tensor). 
 def make_prompt(tokenizer: PreTrainedTokenizerBase, num_tokens: int, device: str) -> torch.Tensor:
     paragraph_ids = tokenizer(PROMPT_PARAGRAPH, add_special_tokens=False)["input_ids"]
     token_ids = []
