@@ -11,7 +11,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 import matplotlib
 
@@ -19,6 +19,9 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import torch
+
+if TYPE_CHECKING:
+    from common.model import Config
 
 PERCENTILES = (50, 90, 95, 99)
 BYTES_PER_MIB = 1024 * 1024
@@ -32,6 +35,11 @@ NVIDIA_SMI_QUERY = [
 ]
 SERIES_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
 GRID_COLOR = "#e4e3dd"
+BYTES_PER_GB = 1e9
+FLOPS_PER_TFLOP = 1e12
+FLOAT32_BYTES = 4
+KERNEL_WARMUP_RUNS = 3
+LAYER_WEIGHT_PREFIX = "model.layers."
 
 
 class Engine(Protocol):
@@ -356,6 +364,7 @@ def plot_lines(
     y_label: str,
     title: str,
     chart_name: str,
+    log_y: bool = False,
 ) -> Path:
     json_path = Path(json_path)
     data = load_json(json_path)["data"]
@@ -364,6 +373,8 @@ def plot_lines(
         x_values = read_path(data, x_path)
         y_values = read_path(data, y_path)
         axes.plot(x_values, y_values, label=label, color=color, linewidth=2)
+    if log_y:
+        axes.set_yscale("log")
     style_axes(axes, x_label, y_label, title)
     axes.legend(frameon=False)
     path = chart_path(json_path, chart_name)
@@ -393,3 +404,106 @@ def plot_bars(
     figure.savefig(path, dpi=150)
     plt.close(figure)
     return path
+
+
+def measure_copy_bandwidth(device: str | torch.device, size_mib: int = 512, repeats: int = 20) -> dict:
+    num_elements = size_mib * BYTES_PER_MIB // FLOAT32_BYTES
+    source = torch.ones(num_elements, dtype=torch.float32, device=device)
+    destination = torch.empty_like(source)
+    for _ in range(KERNEL_WARMUP_RUNS):
+        destination.copy_(source)
+    synchronize(device)
+
+    bytes_per_copy = 2 * source.nbytes
+    gb_per_s = []
+    for _ in range(repeats):
+        start_event = torch.cuda.Event(enable_timing=True)
+        end_event = torch.cuda.Event(enable_timing=True)
+        start_event.record()
+        destination.copy_(source)
+        end_event.record()
+        end_event.synchronize()
+        seconds = start_event.elapsed_time(end_event) / SECONDS_TO_MS
+        gb_per_s.append(bytes_per_copy / seconds / BYTES_PER_GB)
+    del source, destination
+    return {
+        "size_mib": size_mib,
+        "bytes_per_copy": bytes_per_copy,
+        "repeats": repeats,
+        "median_gb_s": statistics.median(gb_per_s),
+        "max_gb_s": max(gb_per_s),
+        "gb_s_per_repeat": gb_per_s,
+    }
+
+
+def measure_matmul_tflops(device: str | torch.device, n: int = 4096, repeats: int = 10) -> dict:
+    left = torch.randn(n, n, dtype=torch.float32, device=device)
+    right = torch.randn(n, n, dtype=torch.float32, device=device)
+    for _ in range(KERNEL_WARMUP_RUNS):
+        left @ right
+    synchronize(device)
+
+    flops_per_matmul = 2 * n**3
+    tflops = []
+    for _ in range(repeats):
+        start_event = torch.cuda.Event(enable_timing=True)
+        end_event = torch.cuda.Event(enable_timing=True)
+        start_event.record()
+        left @ right
+        end_event.record()
+        end_event.synchronize()
+        seconds = start_event.elapsed_time(end_event) / SECONDS_TO_MS
+        tflops.append(flops_per_matmul / seconds / FLOPS_PER_TFLOP)
+    del left, right
+    return {
+        "n": n,
+        "flops_per_matmul": flops_per_matmul,
+        "repeats": repeats,
+        "median_tflops": statistics.median(tflops),
+        "max_tflops": max(tflops),
+        "tflops_per_repeat": tflops,
+    }
+
+
+def weight_bytes_per_decode_step(weights: dict[str, torch.Tensor], config: Config) -> dict:
+    embedding = weights["model.embed_tokens.weight"]
+    layer_weights = sum(tensor.nbytes for name, tensor in weights.items() if name.startswith(LAYER_WEIGHT_PREFIX))
+    final_norm = weights["model.norm.weight"].nbytes
+    lm_head = embedding.nbytes
+    embedding_lookup = config.hidden_size * embedding.element_size()
+    return {
+        "layer_weights": layer_weights,
+        "final_norm": final_norm,
+        "lm_head": lm_head,
+        "embedding_lookup": embedding_lookup,
+        "total": layer_weights + final_norm + lm_head + embedding_lookup,
+    }
+
+
+def decode_step_bytes(weight_bytes_total: int, kv_bytes_per_token: int, context_len: int) -> dict:
+    kv_read = kv_bytes_per_token * context_len
+    kv_write = kv_bytes_per_token
+    return {
+        "weights": weight_bytes_total,
+        "kv_read": kv_read,
+        "kv_write": kv_write,
+        "total": weight_bytes_total + kv_read + kv_write,
+    }
+
+
+def decode_step_flops(config: Config, num_new: int, context_len: int, lm_head_rows: int) -> dict:
+    query_width = config.num_heads * config.head_dim
+    kv_width = config.num_kv_heads * config.head_dim
+    attention_projection_elements = 2 * config.hidden_size * query_width + 2 * config.hidden_size * kv_width
+    mlp_elements = 3 * config.hidden_size * config.intermediate_size
+    linear_elements = config.num_layers * (attention_projection_elements + mlp_elements)
+
+    linear = 2 * linear_elements * num_new
+    attention = config.num_layers * 2 * 2 * config.num_heads * config.head_dim * num_new * context_len
+    lm_head = 2 * config.vocab_size * config.hidden_size * lm_head_rows
+    return {
+        "linear": linear,
+        "attention": attention,
+        "lm_head": lm_head,
+        "total": linear + attention + lm_head,
+    }
