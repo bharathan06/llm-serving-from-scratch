@@ -1,0 +1,287 @@
+{
+  "env": {
+    "gpu_name": "Quadro T2000",
+    "compute_capability": "7.5",
+    "driver_version": "580.92",
+    "torch_cuda_version": "13.2",
+    "torch_version": "2.15.0+cu132",
+    "transformers_version": "5.26.0",
+    "python_version": "3.14.4",
+    "cpu_threads": 6,
+    "dtype": "torch.float32",
+    "git_commit": "b633f40f167aa44c3143abee563fe90c81ac317e",
+    "git_dirty": true,
+    "utc_time": "2026-12-20T07:08:04.415438+00:00"
+  },
+  "data": {
+    "experiment": "E4 peak GPU memory vs sequence length",
+    "sequence_lengths": [
+      10,
+      128
+    ],
+    "s00_forward_peak_mib": [
+      1894.09765625,
+      1902.33740234375
+    ],
+    "s01_decode_peak_mib": [
+      1894.357421875,
+      1898.24951171875
+    ],
+    "s01_decode_prompt_len": 10,
+    "s01_new_tokens": [
+      1,
+      118
+    ],
+    "kv_bytes_per_token": 24576,
+    "kv_cache_mib": [
+      0.234375,
+      3.0
+    ],
+    "resident_memory_mib": [
+      1885.27392578125,
+      1885.27392578125
+    ],
+    "gpu_samples": [
+      {
+        "elapsed_s": 0.1530402299999878,
+        "pstate": "P3",
+        "sm_clock_mhz": 1065.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 53.0,
+        "power_w": 18.93
+      },
+      {
+        "elapsed_s": 0.8922856450000154,
+        "pstate": "P3",
+        "sm_clock_mhz": 1860.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 22.04
+      },
+      {
+        "elapsed_s": 1.5074933590000228,
+        "pstate": "P3",
+        "sm_clock_mhz": 1860.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 20.72
+      },
+      {
+        "elapsed_s": 2.120917658000053,
+        "pstate": "P3",
+        "sm_clock_mhz": 1860.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 55.0,
+        "power_w": 23.04
+      },
+      {
+        "elapsed_s": 2.7551085930000454,
+        "pstate": "P3",
+        "sm_clock_mhz": 1560.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 17.45
+      },
+      {
+        "elapsed_s": 3.348970220999945,
+        "pstate": "P3",
+        "sm_clock_mhz": 1425.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 53.0,
+        "power_w": 18.41
+      },
+      {
+        "elapsed_s": 3.958205350999947,
+        "pstate": "P3",
+        "sm_clock_mhz": 1815.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 21.0
+      },
+      {
+        "elapsed_s": 4.541385128999991,
+        "pstate": "P3",
+        "sm_clock_mhz": 1815.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 21.85
+      },
+      {
+        "elapsed_s": 5.1191940109999905,
+        "pstate": "P3",
+        "sm_clock_mhz": 1815.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 20.72
+      },
+      {
+        "elapsed_s": 5.748891573000037,
+        "pstate": "P3",
+        "sm_clock_mhz": 1470.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 16.54
+      },
+      {
+        "elapsed_s": 6.340578748999974,
+        "pstate": "P3",
+        "sm_clock_mhz": 1740.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 20.68
+      },
+      {
+        "elapsed_s": 6.951227218999975,
+        "pstate": "P3",
+        "sm_clock_mhz": 1740.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 20.13
+      },
+      {
+        "elapsed_s": 7.589867677000029,
+        "pstate": "P3",
+        "sm_clock_mhz": 1740.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 20.9
+      },
+      {
+        "elapsed_s": 8.201747245999968,
+        "pstate": "P3",
+        "sm_clock_mhz": 1725.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 21.35
+      },
+      {
+        "elapsed_s": 8.82830770999999,
+        "pstate": "P3",
+        "sm_clock_mhz": 1740.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 21.36
+      },
+      {
+        "elapsed_s": 9.449184475000038,
+        "pstate": "P3",
+        "sm_clock_mhz": 1740.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 19.7
+      },
+      {
+        "elapsed_s": 10.124241920000031,
+        "pstate": "P3",
+        "sm_clock_mhz": 1740.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 18.58
+      },
+      {
+        "elapsed_s": 10.771243475999995,
+        "pstate": "P3",
+        "sm_clock_mhz": 1485.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 17.22
+      },
+      {
+        "elapsed_s": 11.374398248000034,
+        "pstate": "P3",
+        "sm_clock_mhz": 1650.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 19.68
+      },
+      {
+        "elapsed_s": 12.010021007999967,
+        "pstate": "P3",
+        "sm_clock_mhz": 1650.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 19.67
+      },
+      {
+        "elapsed_s": 12.597221809999951,
+        "pstate": "P3",
+        "sm_clock_mhz": 1650.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 19.0
+      },
+      {
+        "elapsed_s": 13.219620953999993,
+        "pstate": "P3",
+        "sm_clock_mhz": 1680.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 20.1
+      },
+      {
+        "elapsed_s": 13.831220394999946,
+        "pstate": "P3",
+        "sm_clock_mhz": 1680.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 18.76
+      },
+      {
+        "elapsed_s": 14.433492332000014,
+        "pstate": "P3",
+        "sm_clock_mhz": 1680.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 19.01
+      },
+      {
+        "elapsed_s": 15.037049468999953,
+        "pstate": "P3",
+        "sm_clock_mhz": 1710.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 17.52
+      },
+      {
+        "elapsed_s": 15.65026191000004,
+        "pstate": "P3",
+        "sm_clock_mhz": 1710.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 19.91
+      },
+      {
+        "elapsed_s": 16.241994642999998,
+        "pstate": "P3",
+        "sm_clock_mhz": 1710.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 17.98
+      },
+      {
+        "elapsed_s": 16.863798386999974,
+        "pstate": "P3",
+        "sm_clock_mhz": 1635.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 17.85
+      },
+      {
+        "elapsed_s": 17.46841632500002,
+        "pstate": "P3",
+        "sm_clock_mhz": 1710.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 18.4
+      },
+      {
+        "elapsed_s": 18.063394259000006,
+        "pstate": "P3",
+        "sm_clock_mhz": 1710.0,
+        "memory_clock_mhz": 3500.0,
+        "temperature_c": 54.0,
+        "power_w": 19.39
+      }
+    ]
+  }
+}
